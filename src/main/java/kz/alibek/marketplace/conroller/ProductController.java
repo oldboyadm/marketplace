@@ -58,7 +58,10 @@ public class ProductController {
          return ProductResponseDto.of(product);
     }
     @GetMapping
-    public List<ProductResponseDto> findAll (@RequestParam(required = false) Long subcategoryId){
+    public List<ProductResponseDto> findAll (@RequestParam(required = false) Long subcategoryId, @RequestParam(required = false) Long categoryId){
+        if (categoryId != null){
+            return productRepository.findBySubcategoryCategoryId(categoryId).stream().map(ProductResponseDto::of).toList();
+        }
         if (subcategoryId != null){
            return productRepository.findBySubcategoryId(subcategoryId).stream().map(ProductResponseDto::of).toList();
         }
@@ -75,4 +78,5 @@ public class ProductController {
     public List<ProductResponseDto> findByCategoryId(@RequestParam Long categoryId){
        return productRepository.findByCategoryId(categoryId).stream().map(ProductResponseDto::of).toList();
     }*/
+
 }
