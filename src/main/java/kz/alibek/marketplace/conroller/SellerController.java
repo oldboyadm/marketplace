@@ -11,6 +11,9 @@ import kz.alibek.marketplace.repository.UserRepository;
 import kz.alibek.marketplace.utils.PasswordEncoder;
 import lombok.RequiredArgsConstructor;
 import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,6 +30,7 @@ public class SellerController {
     private final ShopRepository shopRepository;
 
     @PostMapping("/register")
+    @Transactional
     public SellerAuthResponseDto create (@RequestBody SellerRequestDto dto){
         User user = new User();
         Shop shop = new Shop();
@@ -43,18 +47,15 @@ public class SellerController {
         shop.setOwner(user);
         shopRepository.save(shop);
 
-        return new SellerAuthResponseDto(
-                user.getId(),
-                user.getName(),
-                user.getEmail(),
-                user.getApiKey()
-        );
+        return SellerAuthResponseDto.of(user);
     }
     @PostMapping("/login")
     public SellerAuthResponseDto login(@RequestBody LoginRequestDto dto){
-        User user = userRepository.findByEmail(dto.email()).orElseThrow();
+        User user = userRepository.findByEmail(dto.email())
+                .filter(account -> account.getRole() == UserRole.SELLER)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         if(!BCrypt.checkpw(dto.password(),user.getPassword())){
-            throw new RuntimeException();
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
         return SellerAuthResponseDto.of(user);

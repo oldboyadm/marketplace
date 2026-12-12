@@ -2,6 +2,7 @@ export type User = {
   id: number
   name: string
   email: string
+  role: 'USER' | 'SELLER' | 'MODERATOR' | 'SUPERUSER'
   apiKey?: string
   createdAt?: string
   updatedAt?: string
@@ -35,3 +36,21 @@ export type Product = {
 }
 
 export type AuthResponse = User & { apiKey: string }
+
+export type ProductDraft = {
+  name: string
+  description: string
+  photoUrl: string
+  price: number
+  subcategoryId: number
+  characteristics: { characteristicId: number; value: string }[]
+}
+
+export type SellerRegistration = {
+  name: string
+  email: string
+  password: string
+  shopTitle: string
+  address: string
+  phoneNumber: string
+}

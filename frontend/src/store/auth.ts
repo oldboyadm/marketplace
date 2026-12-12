@@ -28,10 +28,14 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     try {
       const user = await getCurrentUser(apiKey)
-      set({ user, initialized: true })
+      if (localStorage.getItem(STORAGE_KEY) === apiKey) {
+        set({ user: { ...user, apiKey }, initialized: true })
+      }
     } catch {
-      localStorage.removeItem(STORAGE_KEY)
-      set({ user: null, initialized: true })
+      if (localStorage.getItem(STORAGE_KEY) === apiKey) {
+        localStorage.removeItem(STORAGE_KEY)
+        set({ user: null, initialized: true })
+      }
     }
   },
   logout: () => {
